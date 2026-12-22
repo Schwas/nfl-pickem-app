@@ -1,3 +1,4 @@
+import { usePostseason, Simulator, LeagueOdds, Chance, TieNotes } from "./playoff/PlayoffOdds.jsx";
 
 import { useEffect, useRef, useState } from "react";
 import { supabase, supabaseConfigured } from "./lib/supabase";
@@ -41,6 +42,8 @@ function easternDateKey() {
 
 function currentScheduleWeek() {
   const today = easternDateKey();
+  // Week 18 has TBD dates in the bundled schedule.
+  if (today >= "2027-01-05") return 18;
 
   const startedWeeks = schedule2026
     .filter(
@@ -519,18 +522,20 @@ function App() {
     (week) => getWeekPickProgress(week).allGamesFinal
   ).length;
 
-  const divisionStandings = getDivisionStandings();
-  const afcStandings = getConferenceStandings("AFC");
-  const nfcStandings = getConferenceStandings("NFC");
-
-  const afcPlayoffPicture = getPlayoffPicture("AFC");
-  const nfcPlayoffPicture = getPlayoffPicture("NFC");
-
-  // NEW: First three teams outside each playoff field.
-  const afcInTheHunt = getPlayoffPicture("AFC", 10).slice(7);
-  const nfcInTheHunt = getPlayoffPicture("NFC", 10).slice(7);
-
-  const overallStandings = getOverallStandings();
+  const postseason = usePostseason({
+    teams, schedule: schedule2026, cache: scoreCache.games, picks, tab: activeTab,
+    week: selectedWeek, locked: isGameStarted, ready: !session || cloudReady,
+  });
+  const divisionStandings = postseason.standings.divisions;
+  const afcStandings = postseason.standings.conference.AFC;
+  const nfcStandings = postseason.standings.conference.NFC;
+  const afcPlayoffPicture = postseason.standings.seeds.AFC.slice(0, 7);
+  const nfcPlayoffPicture = postseason.standings.seeds.NFC.slice(0, 7);
+  const afcInTheHunt = postseason.standings.seeds.AFC.slice(7, 10);
+  const nfcInTheHunt = postseason.standings.seeds.NFC.slice(7, 10);
+  const overallStandings = [...afcStandings, ...nfcStandings].sort(
+    (a,b) => getTeamStats(b.id).winPct - getTeamStats(a.id).winPct
+  );
 
   // Cloud storage helpers
   function requestCloudReload() {
@@ -1706,219 +1711,6 @@ function App() {
     };
   }
 
-  function getHeadToHeadResult(
-    teamAId,
-    teamBId
-  ) {
-    let teamAWins = 0;
-    let teamBWins = 0;
-
-    schedule2026.forEach((game) => {
-      const winner =
-        getEffectiveWinner(game);
-
-      if (!winner) return;
-
-      const teamsPlayed =
-        (
-          game.homeTeam === teamAId &&
-          game.awayTeam === teamBId
-        ) ||
-        (
-          game.homeTeam === teamBId &&
-          game.awayTeam === teamAId
-        );
-
-      if (!teamsPlayed) return;
-
-      if (winner === teamAId) {
-        teamAWins += 1;
-      }
-
-      if (winner === teamBId) {
-        teamBWins += 1;
-      }
-    });
-
-    return teamAWins - teamBWins;
-  }
-
-  function compareTeams(teamA, teamB) {
-    const statsA =
-      getTeamStats(teamA.id);
-
-    const statsB =
-      getTeamStats(teamB.id);
-
-    if (
-      statsB.winPct !==
-      statsA.winPct
-    ) {
-      return (
-        statsB.winPct -
-        statsA.winPct
-      );
-    }
-
-    const headToHead =
-      getHeadToHeadResult(
-        teamA.id,
-        teamB.id
-      );
-
-    if (headToHead !== 0) {
-      return -headToHead;
-    }
-
-    if (
-      teamA.division ===
-      teamB.division
-    ) {
-      if (
-        statsB.divisionPct !==
-        statsA.divisionPct
-      ) {
-        return (
-          statsB.divisionPct -
-          statsA.divisionPct
-        );
-      }
-    }
-
-    if (
-      teamA.conference ===
-      teamB.conference
-    ) {
-      if (
-        statsB.conferencePct !==
-        statsA.conferencePct
-      ) {
-        return (
-          statsB.conferencePct -
-          statsA.conferencePct
-        );
-      }
-    }
-
-    if (
-      statsB.wins !== statsA.wins
-    ) {
-      return (
-        statsB.wins -
-        statsA.wins
-      );
-    }
-
-    if (
-      statsA.losses !==
-      statsB.losses
-    ) {
-      return (
-        statsA.losses -
-        statsB.losses
-      );
-    }
-
-    return teamA.name.localeCompare(
-      teamB.name
-    );
-  }
-
-  function getDivisionStandings() {
-    const divisions = [
-      ...new Set(
-        teams.map(
-          (team) => team.division
-        )
-      ),
-    ];
-
-    return divisions.map(
-      (division) => {
-        const divisionTeams = teams
-          .filter(
-            (team) =>
-              team.division ===
-              division
-          )
-          .sort(compareTeams);
-
-        return {
-          division,
-          teams: divisionTeams,
-        };
-      }
-    );
-  }
-
-  function getConferenceStandings(
-    conference
-  ) {
-    return teams
-      .filter(
-        (team) =>
-          team.conference ===
-          conference
-      )
-      .sort(compareTeams);
-  }
-
-  // NEW: Request 10 seeds to include the three teams
-  // directly outside the playoff field.
-  function getPlayoffPicture(
-    conference,
-    maximumSeeds = 7
-  ) {
-    const conferenceTeams =
-      teams.filter(
-        (team) =>
-          team.conference ===
-          conference
-      );
-
-    const divisions = [
-      ...new Set(
-        conferenceTeams.map(
-          (team) => team.division
-        )
-      ),
-    ];
-
-    const divisionWinners = divisions
-      .map((division) =>
-        conferenceTeams
-          .filter(
-            (team) =>
-              team.division ===
-              division
-          )
-          .sort(compareTeams)[0]
-      )
-      .sort(compareTeams);
-
-    const wildCardTeams =
-      conferenceTeams
-        .filter(
-          (team) =>
-            !divisionWinners.some(
-              (winner) =>
-                winner.id === team.id
-            )
-        )
-        .sort(compareTeams);
-
-    return [
-      ...divisionWinners,
-      ...wildCardTeams,
-    ].slice(0, maximumSeeds);
-  }
-
-  function getOverallStandings() {
-    return [...teams].sort(
-      compareTeams
-    );
-  }
-
   function getTeamStandingData(team) {
     const stats =
       getTeamStats(team.id);
@@ -2011,6 +1803,7 @@ function App() {
             "small-logo-img"
           )}
           {awayTeam.name}
+          <Chance post={postseason} id={awayTeam.id} />
         </button>
 
         <span className="at-symbol">
@@ -2041,6 +1834,7 @@ function App() {
             "small-logo-img"
           )}
           {homeTeam.name}
+          <Chance post={postseason} id={homeTeam.id} />
         </button>
 
         <button
@@ -3076,9 +2870,7 @@ function App() {
                       "small-logo-img"
                     )}
                   </span>
-                  <span>
-                    {team.name}
-                  </span>
+                  <span>{team.name}<Chance post={postseason} id={team.id} /></span>
                 </span>
 
                 <span>
@@ -3244,6 +3036,8 @@ function App() {
         >
           Playoffs
         </button>
+        <button type="button" className={activeTab === "simulator" ? "tab-button active" : "tab-button"}
+          onClick={() => setActiveTab("simulator")}>Simulator</button>
 
         <button
           className={
@@ -3299,13 +3093,15 @@ function App() {
 
       {activeTab === "dashboard" &&
         renderDashboard()}
+      {activeTab === "simulator" && <><Simulator post={postseason} />{renderScoreControls()}</>}
 
       {activeTab === "picks" && (
         <>
           {renderPickSummary()}
           {renderWeekCompletionTracker()}
 
-          <div className="single-column-section">
+          <div className="po-week">
+            <LeagueOdds post={postseason} />
             {renderWeekPicks()}
           </div>
         </>
@@ -3437,6 +3233,7 @@ function App() {
             projected playoff field.
           </p>
 
+          <TieNotes post={postseason} />
           <div className="playoff-picture">
             <div className="playoff-conference-group">
               {renderStandingsTable(

@@ -285,3 +285,18 @@ export function TieNotes({post}) {
     {list.length?<ul>{list.map(line=><li key={line}>{line}</li>)}</ul>:<p>No tied records to resolve.</p>}
   </details></>;
 }
+
+
+export function DivisionChance({post,id}) {
+  const entry=post.report?.odds?.[id];
+  const lock=entry?.locks?.division;
+  const won=lock===1;
+  const projected=(won || lock===0) && entry.finals?.division!==lock;
+  const note=won?"Division clinched":lock===0?"Out of division race":"Chance to win the division";
+  const description=note+(projected?" based on your picks":"");
+  return <span className={"po-chance po-division-odds"+(won?" po-in":lock===0?" po-out":"")}
+    title={description} style={{display:"inline-flex",marginInlineStart:5,verticalAlign:"middle"}}>
+    {won && <b aria-label={description}>{projected?"x*":"x"}</b>}
+    <span>{shown(entry,"division")} division{!won && projected?"*":""}</span>
+  </span>;
+}

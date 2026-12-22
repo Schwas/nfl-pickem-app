@@ -1,4 +1,4 @@
-import { usePostseason, Simulator, LeagueOdds, Chance, TieNotes } from "./playoff/PlayoffOdds.jsx";
+import { DivisionChance, usePostseason, Simulator, LeagueOdds, Chance, TieNotes } from "./playoff/PlayoffOdds.jsx";
 
 import { useEffect, useRef, useState } from "react";
 import { supabase, supabaseConfigured } from "./lib/supabase";
@@ -3131,6 +3131,7 @@ function App() {
             (Final Results + Remaining Picks)
           </h2>
 
+          <p className="game-details">Division title odds · x = clinched division · * = depends on your picks</p>
           <div className="division-standings-grid">
             {divisionStandings.map(
               (divisionGroup) => (
@@ -3183,7 +3184,7 @@ function App() {
                               )}
                             </span>
                             <span>
-                              {team.name}
+                              {team.name}<DivisionChance post={postseason} id={team.id} />
                             </span>
                           </span>
 

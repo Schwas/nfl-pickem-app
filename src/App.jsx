@@ -1,3 +1,4 @@
+import Race, {useGroupInvite} from "./race/Race.jsx";
 import { DivisionChance, usePostseason, Simulator, LeagueOdds, Chance, TieNotes } from "./playoff/PlayoffOdds.jsx";
 
 import { useEffect, useRef, useState } from "react";
@@ -522,6 +523,7 @@ function App() {
     (week) => getWeekPickProgress(week).allGamesFinal
   ).length;
 
+  const [groupInvite, clearGroupInvite] = useGroupInvite(session, setActiveTab);
   const postseason = usePostseason({
     teams, schedule: schedule2026, cache: scoreCache.games, picks, tab: activeTab,
     week: selectedWeek, locked: isGameStarted, ready: !session || cloudReady,
@@ -3038,6 +3040,9 @@ function App() {
         </button>
         <button type="button" className={activeTab === "simulator" ? "tab-button active" : "tab-button"}
           onClick={() => setActiveTab("simulator")}>Simulator</button>
+        <button type="button" className={activeTab === "bracket" ? "tab-button active" : "tab-button"} onClick={() => setActiveTab("bracket")}>{"Bracket"}</button>
+        <button type="button" className={activeTab === "guide" ? "tab-button active" : "tab-button"} onClick={() => setActiveTab("guide")}>{"Rooting Guide"}</button>
+        <button type="button" className={activeTab === "draft" ? "tab-button active" : "tab-button"} onClick={() => setActiveTab("draft")}>{"2027 Draft"}</button>
 
         <button
           className={
@@ -3093,6 +3098,7 @@ function App() {
 
       {activeTab === "dashboard" &&
         renderDashboard()}
+      {["bracket","guide","draft"].includes(activeTab) && <Race groupInvite={groupInvite} clearGroupInvite={clearGroupInvite} tab={activeTab} session={session} signIn={() => setActiveTab("account")} teams={teams} schedule={schedule2026} initial={selectedTeamId} initialName={session?.user?.user_metadata?.display_name || ""} post={postseason} />}
       {activeTab === "simulator" && <><Simulator post={postseason} />{renderScoreControls()}</>}
 
       {activeTab === "picks" && (

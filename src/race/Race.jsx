@@ -1,3 +1,4 @@
+import {appRequest,origin,feedback,native,canShare,shareGroup} from "../mobile/platform.js";
 import {routes,margins,scenario,eventKey} from "./contest.mjs";
 import {useEffect,useState,useRef,useMemo} from "react";
 import {bracket,points,rounds,revise,validField,validNumber,validScores,perfect,compileEntry,lineBonus} from "./bracket.mjs";
@@ -122,7 +123,7 @@ function Current({tab,teams,initial,schedule}){
    let timer;
    async function fetchData(){
     try{
-     const res=await fetch(api+(draft?"?view=draft":"?view=guide"),{signal:ac.signal,cache:"no-store"});
+     const res=await appRequest(api+(draft?"?view=draft":"?view=guide"),{signal:ac.signal,cache:"no-store"});
      const d=await res.json();
      if(!res.ok||(!d.locked&&!d.week)||(draft&&!d.week))throw Error(d.error);
      const list=d.schedule||schedule;
@@ -191,7 +192,7 @@ function Tree({teams,field,picks,scores,change,score,busy,locked,results=[],name
      const lost=id&&results.find(x=>x.r<=g.r&&x.lose===id);
      return <div key={i} className="sr-side">
       <button type="button" disabled={busy||locked||!g.a||!g.b} aria-pressed={!!id&&id===g.win}
-        onClick={()=>change(revise(field,picks,g,id))}>
+        onClick={()=>{feedback();change(revise(field,picks,g,id));}}>
         <span>{id?seed(id):"–"}</span>{id?<Team {...{map,id}}/>:"Awaiting winner"}<b>{success?"✓":lost?"×":id&&g.win===id?"●":""}</b>
       </button>
       {locked?<span className="sr-guess">{line?.[id]??"–"}</span>:
@@ -319,19 +320,21 @@ function Pool({teams,seeds,session,initialName,groupInvite,clearGroupInvite}){
  const [busy,working]=useState(false),[error,fail]=useState(""),[local,edit]=useState({}),[notice,say]=useState("");
  const [lines,setLines]=useState({}),[invited,showInvite]=useState(null),[fallback,manual]=useState(false);
  const [view,setView]=useState(-1);
+ const [paste,setPaste]=useState("");
+
  const ref=useRef(0);
  const practice=!pool?.field&&!pool?.locked;
  const field=practice?seeds:pool?.field;
  const finished=validScores(field,local,lines);
  const dirty=!pool?.locked&&(JSON.stringify(local)!==JSON.stringify(pool?.picks||{})||JSON.stringify(lines)!==JSON.stringify(pool?.scores||{}));
  const discard=()=>!dirty||window.confirm("Discard unsaved playoff picks?");
- const link=pool?.invite?window.location.origin+"/#join="+pool.invite:"";
+ const link=pool?.invite?origin()+"/#join="+pool.invite:"";
  async function copy(){
    try{await navigator.clipboard.writeText(link);manual(false);say("Group link copied. Send it to your friends.");}
    catch{manual(true);say("Select and copy the link below.");}
  }
  async function call(action,extra={}){
-   const res=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({action,id,...extra})});
+   const res=await appRequest(api,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({action,id,...extra})});
    const obj=await res.json();
    if(!res.ok)throw Error(obj.error?.replace(/pools?/gi,x=>x.toLowerCase()==="pools"?"groups":"group")||"Could not refresh your group.");
    return obj;
@@ -419,12 +422,23 @@ function Pool({teams,seeds,session,initialName,groupInvite,clearGroupInvite}){
     <div><h3 id="sr-groups-title">{pending?invited?"Join "+invited.title:"Private invitation":"Groups"}</h3>
      <p>{pending?"Choose a nickname for this group. Your bracket stays private until lock.":"Create a private group or open a friend’s invitation."}</p></div>
     {!pending&&<div className="sr-commands">
-     {!pool?.locked&&<button type="button" className={link?"":"sr-action"} aria-expanded={form==="create"} disabled={busy} onClick={()=>{mode(form?"":"create");input("");nick(initialName||"");fail("");say("");}}>Create Group</button>}
+     {native&&!pool?.locked&&<button type="button" disabled={busy} onClick={()=>{mode(form==="paste"?"":"paste");setPaste("");fail("");}}>Join with link</button>}
+     {!pool?.locked&&<button type="button" className={link?"":"sr-action"} aria-expanded={form==="create"} disabled={busy} onClick={()=>{mode(form==="create"?"":"create");input("");nick(initialName||"");fail("");say("");}}>Create Group</button>}
     </div>}
    </div>
    {notice&&<p role="status">{notice}</p>}
    {fallback&&link&&<label>Private group link<input readOnly onFocus={e=>e.target.select()} value={link}/></label>}
-   {form&&(!pending||invited)&&<form className="sr-group-form" onSubmit={e=>{
+   {form==="paste"&&<form onSubmit={e=>{
+     e.preventDefault();
+     try{
+       const url=new URL(paste.trim());
+       if(url.origin!==origin()||!/^#join=[a-f0-9]{32}$/i.test(url.hash))throw Error();
+       if(discard()){window.location.hash=url.hash;setPaste("");}
+     }catch{fail("Paste a complete group invite from Schwas Pick’em.");}
+   }}>
+    <label>Invitation link<input type="url" autoComplete="off" required value={paste} onChange={e=>setPaste(e.target.value)}/></label>
+    <button type="submit">Open invite</button></form>}
+   {form&&form!=="paste"&&(!pending||invited)&&<form className="sr-group-form" onSubmit={e=>{
      e.preventDefault();
      if(busy||!nickname.trim()||(form==="create"&&!value.trim()))return;
      if(discard())load(form);
@@ -447,6 +461,7 @@ function Pool({teams,seeds,session,initialName,groupInvite,clearGroupInvite}){
      </select>
     </label>
      {link&&<button type="button" className="sr-action" disabled={busy} onClick={copy}>Copy group link</button>}
+     {link&&canShare()&&<button type="button" disabled={busy} onClick={async()=>{try{await shareGroup(link,pool.title);}catch(e){if(e?.name!=="AbortError")say("Use Copy group link to share manually.");}}}>Share invite</button>}
     {pool&&<button type="button" disabled={busy} onClick={()=>{if(discard())load("read");}}>Refresh scores</button>}
    </div>}
    {!pending&&pool&&<>

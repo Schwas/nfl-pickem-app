@@ -1,0 +1,202 @@
+/* Shared comparison deck. Mobile styling elsewhere is limited to the phone layout. */
+.po-sim .sp-add,.sp-week-select {position:relative;display:inline-flex;align-items:center;justify-content:center}
+.sp-add select,.sp-week-select select {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.po-sim .sp-add {padding:0 15px;color:white;font-weight:720;background:#215eee;border:1px solid #609fff;border-radius:11px;min-height:44px;white-space:nowrap}
+.sp-add:focus-within,.sp-week-select:focus-within {outline:3px solid #86c6ff;outline-offset:2px}
+.sp-switch {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#101d32;max-width:480px;padding:4px;margin:16px 0 12px;gap:3px;border:1px solid #20344e;border-radius:14px}
+.app .sp-switch button {color:#bbcae2;min-width:0;min-height:42px;font:700 14px/1.1 system-ui,sans-serif;padding:0 3px;letter-spacing:-.015em;border:0;border-radius:10px;background:none}
+.app .sp-switch button[aria-pressed=true] {color:#fff;background:#2b456b;box-shadow:0 2px 9px #050d1e44}
+.sp-compare {display:grid;grid-template-columns:repeat(var(--amount),minmax(0,1fr));gap:10px}
+.po-sim .sp-compare-item {background:#101e34;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px 10px;min-width:0;border:1px solid #293f5c;border-radius:16px;padding:13px 7px;font-weight:760}
+.sp-compare-item>span:first-child {display:flex;align-items:center;gap:6px}
+.sp-compare-item .po-logo {width:30px;height:30px;object-fit:contain}
+.sp-compare-item .po-mark,.po-opp .po-mark {display:none}
+.sp-compare-item strong {font-size:22px;line-height:1.2;letter-spacing:-.045em}
+.po-sim .sp-compare-item[aria-pressed=true] {background:linear-gradient(145deg,#1d4b90,#122c50);border-color:#74b5ff;box-shadow:inset 0 0 0 1px #72b4ff}
+.sp-sim-tip {font-size:13px;color:#b9cbe4;margin:13px 0 5px;max-width:79ch}
+.po-sim .po-card {scroll-margin-top:18px;min-width:0}
+.po-sim .po-grid:is(.po-cols3,.po-cols4,.po-cols5,.po-cols6) {grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}
+.po-sim .po-grid.po-cols4 {grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:861px) and (max-width:1190px){
+ .po-sim .po-grid:is(.po-cols3,.po-cols5,.po-cols6) {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:860px){
+ html:has(.sp-mobile),body:has(.sp-mobile) {background:#070f1e;color-scheme:dark;margin:0;min-width:0;display:block;scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom,0px));-webkit-text-size-adjust:100%}
+ #root:has(.sp-mobile) {max-width:none;width:100%;padding:0;margin:0}
+ .app.sp-mobile {--ink:#f4f8ff;--muted:#a3b6cf;--sky:#8ac4ff;--mint:#6debc4;--surface:#101e32;--line:#243852;--bar:calc(68px + env(safe-area-inset-bottom,0px));--pad:clamp(12px,4.1vw,23px);
+   background:radial-gradient(ellipse 500px 350px at 90% -5%,#14284a,transparent),#070f1e;color:var(--ink);width:100%;max-width:720px;min-height:100dvh;box-sizing:border-box;margin:0 auto;
+   padding:env(safe-area-inset-top,0px) max(var(--pad),env(safe-area-inset-right,0px)) calc(var(--bar) + 28px) max(var(--pad),env(safe-area-inset-left,0px));font:500 15px/1.42 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-variant-numeric:tabular-nums;text-align:left;isolation:isolate}
+ .sp-mobile * {box-sizing:border-box}
+ .sp-mobile>h1,.sp-mobile>h1+p,.sp-mobile>.tab-nav,.sp-mobile>.cloud-banner:not(:has(.account-error)) {display:none}
+ .sp-mobile>.cloud-banner {overflow-wrap:anywhere}
+ .sp-mobile :is(button,select,summary) {cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+ .sp-mobile button:not(:disabled):active {filter:brightness(1.25)}
+ .sp-mobile button:disabled {cursor:default}
+ .sp-mobile :is(select,input:not([type=checkbox])) {font-size:16px;max-width:100%}
+ .sp-mobile :focus-visible {outline:3px solid var(--sky);outline-offset:2px}
+ .sp-mobile :where(.sp-top,.sp-sheet,.sp-dock,.sp-home,.sp-picks) button:where(:not(.po-board *)) {display:flex;align-items:center;justify-content:center;gap:8px;border:0;background:transparent;color:inherit;font:inherit;font-weight:680;border-radius:12px;min-height:44px;line-height:1.25;padding:6px}
+ .sp-mobile :is(.sp-top,.sp-home,.sp-picks,.sp-sheet) h2 {margin:0;font-size:25px;line-height:1.16;letter-spacing:-.042em}
+ .sp-mobile svg {flex-shrink:0}
+ .sp-line,.sp-top {display:flex;align-items:center;justify-content:space-between;gap:10px}
+ .sp-top {min-height:65px;margin-bottom:14px;border-bottom:1px solid #9fc4ff1f}
+ .sp-mobile .sp-top .sp-brand {gap:4px;padding:0;font-size:20px;font-weight:830;letter-spacing:-.045em;white-space:nowrap}
+ .sp-brand img {width:34px;height:34px;margin-right:4px;border-radius:10px}
+ .sp-brand span,.sp-sheet svg {color:var(--sky)}
+ .sp-mobile .sp-top .sp-user {color:#c6d7ef;font-size:12px;gap:6px;padding:0;white-space:nowrap}
+ .sp-user svg {background:#162a45;border-radius:50%;width:34px;height:34px;padding:8px;color:#cae3ff}
+ .sp-dock {background:#0d192bf7;box-shadow:0 -7px 23px #060e1b66;backdrop-filter:blur(16px);border-top:1px solid #2c4058;position:fixed;z-index:200;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,1fr);height:var(--bar);padding:5px max(5px,calc((100vw - 620px)/2),env(safe-area-inset-right,0px)) calc(5px + env(safe-area-inset-bottom,0px)) max(5px,calc((100vw - 620px)/2),env(safe-area-inset-left,0px))}
+ .sp-mobile .sp-dock button {position:relative;flex-direction:column;min-width:0;padding:3px 0;color:var(--muted);font-size:11px;gap:4px}
+ .sp-mobile .sp-dock [aria-current=page] {color:#83c2ff;background:#173154}
+ .sp-sheet {padding:0;background:var(--surface);color:white;position:fixed;border:1px solid var(--line);border-radius:26px 26px 0 0;margin:auto auto 0;max-height:90dvh;width:min(100%,560px);max-width:100%;overscroll-behavior:contain}
+ .sp-sheet:not([open]) {display:none}
+ .sp-sheet::backdrop {background:#030813ad;backdrop-filter:blur(4px)}
+ body:has(.sp-sheet[open]) {overflow:hidden}
+ .sp-sheet section {padding:14px 22px calc(18px + env(safe-area-inset-bottom,0px))}
+ .sp-mobile .sp-sheet section>button {width:100%;border-radius:0;border-bottom:1px solid var(--line);min-height:54px;justify-content:start;gap:16px}
+ .sp-sheet section>button svg:last-child {margin-left:auto;color:#7b96b9}
+ .sp-sheet [aria-current=page] {color:var(--mint)}
+ .sp-mobile .sp-sheet .sp-line button {width:44px;background:#20344e}
+ .sp-week-select {font-weight:820;font-size:24px;letter-spacing:-.045em}
+ .sp-week-select:after {content:"";width:7px;height:7px;margin:-3px 0 0 12px;border-right:2px solid var(--sky);border-bottom:2px solid var(--sky);transform:rotate(45deg)}
+ .sp-mobile .sp-home .sp-update,.sp-mobile .sp-sub button {font-size:12px;color:var(--sky);padding:0}
+ .sp-strip {display:flex;overflow-x:auto;gap:9px;padding:4px var(--pad) 16px;margin:0 calc(-1 * var(--pad));scroll-padding-left:var(--pad);scroll-snap-type:x proximity;scrollbar-width:none}
+ .sp-strip::-webkit-scrollbar {display:none}
+ .sp-mobile .sp-home .sp-strip button {flex:none;flex-direction:column;align-items:stretch;gap:7px;scroll-snap-align:start;padding:12px;min-width:138px;max-width:240px;border:1px solid var(--line);background:var(--surface)}
+ .sp-strip small {text-align:left;color:var(--muted);font-size:11px;font-weight:640}
+ .sp-strip button>span {display:flex;align-items:center;gap:7px;font-size:14px}
+ .sp-strip button>span>b:last-child {margin-left:auto}
+ .sp-logo {height:34px;width:34px;object-fit:contain;flex:none}
+ b.sp-logo {background:#274d78;display:grid;place-items:center;border-radius:50%;font-size:11px;color:#d8eeff}
+ .sp-strip .sp-logo {height:22px;width:22px;font-size:8px}
+ .sp-strip b.sp-logo {display:none}
+ .sp-home .is-live,.sp-home .is-win,.sp-picks .is-live {color:var(--mint)}
+ .sp-home .sp-error {color:#ffb5ba;font-size:13px}
+ .sp-home .sp-hero {isolation:isolate;position:relative;overflow:hidden;border:1px solid #427cec;border-radius:23px;background:linear-gradient(118deg,#174090,#215de0 65%,#367bff);box-shadow:0 10px 25px #03091845;padding:22px}
+ .sp-hero:before,.sp-hero:after {content:"";position:absolute;pointer-events:none;z-index:-1}
+ .sp-hero:before {inset:-40% -20% -40% 38%;background:repeating-linear-gradient(90deg,#bcdfff42 0 1px,transparent 1px 42px);transform:rotate(25deg);mask-image:linear-gradient(90deg,transparent,black)}
+ .sp-hero:after {width:107px;height:176px;right:-16px;bottom:-26px;transform:rotate(30deg);border:3px solid #d7edff59;border-radius:85% 10%;background:repeating-linear-gradient(#b4ddff90 0 2px,transparent 2px 12px) center/29px 65px no-repeat}
+ .sp-eyebrow,.sp-favorite small {color:#a4c3e8;font-size:11px;letter-spacing:.07em;font-weight:760}
+ .sp-hero .sp-eyebrow {color:#d4eaff}
+ .sp-mobile .sp-home .sp-hero h2 {font-size:clamp(27px,8.5vw,38px);font-weight:810;color:#fff;margin:7px 0 15px}
+ .sp-ticks {display:flex;gap:3px;max-width:80%;height:5px}
+ .sp-ticks i {flex:1;border-radius:2px;background:#ffffff3d}
+ .sp-ticks .picked {background:#fff}
+ .sp-ticks .done {background:#79ebcc}
+ .sp-mobile .sp-home .sp-hero button {margin-top:23px;padding:0 16px;background:white;color:#10357c;font-weight:760;font-size:15px;gap:14px;border-radius:30px}
+ .sp-home .sp-sub {margin:17px 0 8px;min-height:40px;display:flex;align-items:center}
+ .sp-home .sp-sub h2 {font-size:20px}
+ .sp-numbers {display:grid;grid-template-columns:repeat(3,1fr);text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:17px;padding:16px 0}
+ .sp-numbers div+div {border-left:1px solid #29405a}
+ .sp-numbers strong,.sp-numbers span {display:block}
+ .sp-numbers strong {font-size:24px;letter-spacing:-.04em;line-height:1.1}
+ .sp-numbers span,.sp-favorite span span {font-size:12px;color:var(--muted);margin-top:4px}
+ .sp-mobile .sp-home .sp-favorite {margin-top:14px;padding:16px;background:linear-gradient(103deg,#142d4c,#101e32);border:1px solid #284361;border-radius:17px;width:100%;justify-content:flex-start;text-align:left;gap:14px}
+ .sp-favorite .sp-logo {width:56px;height:56px;font-size:16px}
+ .sp-favorite strong {display:block;margin:4px 0;font-size:19px;letter-spacing:-.04em}
+ .sp-favorite svg {margin-left:auto;color:var(--sky)}
+ .sp-quick {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .sp-mobile .sp-home .sp-quick button {color:#e1eeff;justify-content:start;text-align:left;font-size:14px;background:var(--surface);padding:12px;min-height:56px;border:1px solid var(--line)}
+ .sp-quick svg {color:var(--sky)}
+ .sp-week {display:grid;grid-template-columns:46px 1fr 46px;gap:9px;margin-top:14px}
+ .sp-mobile .sp-picks .sp-week button,.sp-week select,.sp-mobile .sp-picks .sp-tools>div:first-of-type button {background:#152844;border:1px solid #284361;border-radius:12px;min-height:46px;color:white;font-weight:740}
+ .sp-week.sp-done select {background:#0d3936;color:#b6f7df;border-color:#33977a}
+ .sp-week select {text-align:center;padding:0 10px;min-width:0}
+ .sp-picks button:disabled:not(.sp-side) {opacity:.48}
+ .sp-tools {font-size:14px;color:var(--sky)}
+ .sp-tools summary {padding:14px 0;font-weight:680}
+ .sp-tools>div:first-of-type {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+ .sp-mobile .sp-picks .sp-tools>div:first-of-type button:nth-child(n+3) {color:#ffb3bc}
+ .sp-picks .po-board {position:static;margin:0;padding:12px;background:#101e32;border:1px solid #2b425e;border-radius:16px;max-height:none}
+ .sp-picks .po-board .po-expand {display:block;min-height:44px}
+ .sp-picks .po-board .po-scroll {max-height:44dvh}
+ .sp-picks .po-board .po-boardtop h3 {font-size:17px}
+ .sp-picks .po-board:not(.po-open) .po-body {display:none}
+ .sp-picks .po-board:not(.po-open) .po-mobilelead {display:flex;flex-wrap:wrap;gap:5px}
+ .sp-picks .po-controls {flex-wrap:wrap}
+ .sp-mobile .sp-switch {max-width:none;margin:12px 0}
+ .sp-mobile .sp-switch button {font-size:13px;min-height:44px;padding:3px}
+ .sp-game {padding:12px 12px 4px;background:var(--surface);border:1px solid var(--line);border-radius:18px;margin:0 0 12px;scroll-margin-top:12px}
+ .sp-game .sp-line {color:#a7bdd8;font-size:12px;margin:0 3px 11px;gap:5px}
+ .sp-game .sp-line>b {color:#bbd4f1;font-weight:630}
+ .sp-mobile .sp-picks .sp-game .sp-side {padding:10px;width:100%;min-height:68px;gap:10px;justify-content:flex-start;text-align:left;border:1px solid #314660;background:#16273f;margin:6px 0}
+ .sp-game .sp-side>span:first-of-type {flex:1;min-width:0}
+ .sp-game .sp-side>strong {font-size:22px}
+ .sp-game .sp-side>span>strong {display:block;font-size:16px;letter-spacing:-.025em}
+ .sp-game .po-chance {padding:2px 0;margin:2px 0 0;font-size:11px;background:none}
+ .sp-game .sp-side .sp-check {flex:none;color:#b6dafe}
+ .sp-mobile .sp-picks .sp-game button[aria-pressed=true] {background:#1b4077;border-color:#6cb5ff;color:#f1f7ff}
+ .sp-mobile .sp-picks .sp-game button.is-win {color:#caffed;background:#0d3936;border-color:#43dcb2}
+ .sp-game .sp-line.sp-foot {min-height:44px;margin:1px 0;line-height:1.3}
+ .sp-mobile .sp-picks .sp-foot button {font-size:13px;color:#c6dcf6;border:1px solid #354f6d;padding:4px 18px;border-radius:24px}
+ .sp-mobile .po-heading {display:flex;flex-wrap:wrap;margin:0;gap:12px;align-items:center}
+ .sp-mobile .po-heading h2 {margin:2px 0 0;font-size:26px;white-space:normal}
+ .sp-mobile .po-tools {display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+ .sp-mobile .po-tools>* {min-height:44px}
+ .sp-mobile .sp-compare {grid-template-columns:repeat(min(var(--amount),3),minmax(0,1fr));gap:7px}
+ .sp-mobile .po-sim .sp-compare-item {display:grid;justify-items:center;align-content:center;padding:10px 2px;gap:4px;min-height:96px;border-radius:14px;font-size:13px}
+ .sp-mobile .sp-compare-item strong {font-size:clamp(17px,5.4vw,24px)}
+ .sp-mobile .sp-compare-item .po-logo {width:24px;height:24px}
+ .sp-mobile .sp-compare-item .po-shift {font-size:11px}
+ .sp-mobile .po-summary {display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:6px 0}
+ .sp-mobile .po-summary label {min-height:44px}
+ .sp-mobile .po-sim .po-grid[class] {display:block;overflow:visible;padding-bottom:0}
+ .sp-mobile .po-sim .po-card:not(.sp-focused) {display:none}
+ .sp-mobile .po-sim .po-grid .po-team {gap:8px;padding:12px}
+ .sp-mobile .po-team select {min-height:44px;font-size:16px}
+ .sp-mobile .po-team .po-remove {width:44px;height:44px}
+  .sp-mobile .po-sim .po-grid .po-row.po-labels {font-size:10px;letter-spacing:.01em}
+ .sp-mobile .po-sim .po-grid .po-row {grid-template-columns:21px minmax(0,1fr) 39px repeat(3,44px);gap:4px;padding:7px 8px;font-size:13px}
+ .sp-mobile .po-sim .po-row .po-outcome {min-width:0;min-height:44px;width:100%;height:44px}
+ .sp-mobile .po-opp {gap:4px}
+ .sp-mobile .po-opp .po-logo {width:21px;height:21px}
+ .sp-mobile .po-sim .po-grid .po-metrics {padding:14px 12px;gap:8px;grid-template-columns:.9fr 1.1fr;min-height:120px}
+ .sp-mobile .sr {margin:0;max-width:100%}
+ .sp-mobile .sr .sr-controls {bottom:calc(var(--bar) + 6px);flex-wrap:wrap;background:#11203afb;gap:6px}
+ .sp-mobile .sr .sr-controls button {min-height:44px}
+ .sp-mobile .sr .sr-commands {width:100%;gap:8px}
+ .sp-mobile .sr .sr-commands button {flex:1 1 128px;padding-inline:9px;font-size:14px}
+ .sp-mobile .sr .sr-groups {padding:15px}
+ .sp-mobile .sr .sr-side button,.sp-mobile .sr .sr-side input {min-height:48px}
+ .sp-mobile .sr .sr-side {grid-template-columns:minmax(0,1fr) 59px}
+ .sp-mobile .sr .sr-side input {font-size:17px}
+ .sp-mobile :is(.sr,.po-sim) :is(.sr-tree,.sr-group-board,.sr-side,.sr-card,.sr-controls,.po-card,.sr-row>*) {min-width:0}
+ .sp-mobile .sr .sr-group-board {overflow-x:auto}
+ .sp-mobile :is(.standings-table,.team-card,.summary-card,.showcase-card,.picks-column,.my-picks-week) {background:var(--surface);color:var(--ink);border-radius:17px;border-color:var(--line);min-width:0;width:100%}
+ .sp-mobile :is(.playoff-picture,.division-standings-grid,.top-section) {display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+ .sp-mobile :is(.playoff-picture,.division-standings-grid)>* {min-width:0}
+ .sp-mobile .standings-table {margin-bottom:14px}
+ .sp-mobile .standings-title {font-size:17px;padding:14px 12px}
+ .sp-mobile .standings-table :is(.standings-header,.standings-row) {grid-template-columns:29px minmax(0,1fr) 54px 54px;gap:5px;font-size:13px;padding:12px 9px}
+ .sp-mobile .standings-table .standings-header {font-size:11px;color:#abc1df;background:#182a43}
+ .sp-mobile .standings-table :is(.standings-header,.standings-row)>span:nth-child(n+3) {display:block;text-align:right;font-size:12px;white-space:nowrap}
+ .sp-mobile .standings-table .standings-team {gap:6px;font-weight:640;line-height:1.26}
+ .sp-mobile .standings-table .standings-team .po-chance {font-size:11px;padding:2px;max-width:100%}
+ .sp-mobile .standings-team .po-chance>span {white-space:normal}
+ .sp-mobile .team-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .sp-mobile .team-card {padding:16px 8px}
+ .sp-mobile .team-card :is(h2,h3) {font-size:16px;margin-top:9px}
+ .sp-mobile .picks-column {padding:10px}
+ .sp-mobile .matchup {display:grid;grid-template-columns:1fr;gap:6px;width:100%}
+ .sp-mobile .matchup .at-symbol {display:none}
+ .sp-mobile .matchup .pick-button {font-size:14px;justify-content:flex-start;min-height:48px;min-width:0;width:100%;padding:10px;gap:5px}
+ .sp-mobile .matchup .tie-pick-button {justify-content:center}
+ .sp-mobile .dropdown-section select,.sp-mobile .my-picks-controls select {width:100%;min-height:44px}
+ .sp-mobile .my-pick-row {flex-wrap:wrap;overflow-wrap:anywhere}
+ .sp-mobile .account-card {max-width:100%;min-width:0;overflow-wrap:anywhere}
+}
+@media(max-width:400px){
+ .sp-mobile .po-opp .po-logo {display:none}
+ .sp-mobile .standings-table .standings-team>span:first-child {display:none}
+}
+@media(max-width:355px){
+ .sp-mobile .sp-top .sp-user span {display:none}
+ .sp-mobile .po-sim .po-grid .po-row {grid-template-columns:17px minmax(0,1fr) 31px repeat(3,39px);padding-inline:4px;gap:3px;font-size:12px}
+ .sp-mobile .po-opp small {font-size:10px}
+ .sp-mobile .po-grid .po-row.po-labels span:nth-child(2) {font-size:8px}
+ .sp-mobile .sp-compare-item .po-shift {font-size:10px}
+ .sp-mobile .sp-switch button {font-size:12px}
+ .sp-mobile .sp-home .sp-quick button {padding:9px;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ .sp-mobile *, .po-sim * {transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}

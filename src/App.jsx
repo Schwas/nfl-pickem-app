@@ -1,11 +1,16 @@
 import Race, {useGroupInvite} from "./race/Race.jsx";
-import { DivisionChance, usePostseason, Simulator, LeagueOdds, Chance, TieNotes } from "./playoff/PlayoffOdds.jsx";
+import { DivisionChance, usePostseason, LeagueOdds, Chance, TieNotes } from "./playoff/PlayoffOdds.jsx";
 
 import { useEffect, useRef, useState } from "react";
 import { supabase, supabaseConfigured } from "./lib/supabase";
 import { teams } from "./data/teams";
 import { schedule2026 } from "./data/schedule2026";
 import "./App.css";
+import { SixTeamSimulator } from "./mobile/SixTeams.jsx";
+import { MobileShell, MobileHome, MobilePicks, usePhone, phoneSize } from "./mobile/Mobile.jsx";
+import { appRequest, origin as webOrigin, feedback as tapFeedback } from "./mobile/platform.js";
+import "./mobile/mobile.css";
+
 
 // Real final results override simulated outcomes.
 const SCORE_ENDPOINT = "/.netlify/functions/nfl-scores";
@@ -87,7 +92,8 @@ function recordText(data) {
 
 function App() {
   const [selectedTeamId, setSelectedTeamId] = useState("DET");
-  const [selectedWeek, setSelectedWeek] = useState(1);
+  const phone = usePhone();
+  const [selectedWeek, setSelectedWeek] = useState(() => phoneSize() ? currentScheduleWeek() : 1);
   const [activeTab, setActiveTab] = useState("dashboard");
   const [myPicksWeekFilter, setMyPicksWeekFilter] = useState("all");
 
@@ -320,8 +326,7 @@ function App() {
       setScoreLoading(true);
 
       try {
-        const response = await fetch(
-          `${SCORE_ENDPOINT}?${parameters}`,
+        const response = await appRequest(`${SCORE_ENDPOINT}?${parameters}`,
           { signal: controller.signal }
         );
 
@@ -752,7 +757,7 @@ function App() {
                 display_name: displayName,
               },
               emailRedirectTo:
-                window.location.origin + "/",
+                webOrigin() + "/",
             },
           });
 
@@ -771,7 +776,7 @@ function App() {
             email,
             {
               redirectTo:
-                window.location.origin + "/",
+                webOrigin() + "/",
             }
           );
 
@@ -2952,8 +2957,13 @@ function App() {
     );
   }
 
+  const mobileData = {teams,schedule:schedule2026,week:selectedWeek,setWeek:setSelectedWeek,go:setActiveTab,
+    picks,live:getLiveGame,actual:getActualWinner,locked:isGameStarted,evaluate:getPickEvaluation};
   return (
-    <div className="app">
+    <div className={phone ? "app sp-mobile" : "app"}>
+      {phone && <MobileShell tab={activeTab} go={setActiveTab} signed={!!session}
+        cloud={cloudError?"Sync error":cloudBusy?"Saving…":cloudReady?"Synced":"Loading…"}/>}
+
       <h1>NFL Pick'em App</h1>
 
       <p>
@@ -3096,12 +3106,16 @@ function App() {
         </div>
       )}
 
-      {activeTab === "dashboard" &&
-        renderDashboard()}
+      {activeTab === "dashboard" && (phone ?
+        <MobileHome {...mobileData} favorite={profile?.favorite_team} teamId={selectedTeamId} selectTeam={setSelectedTeamId}
+          refresh={refreshScores} loading={scoreLoading} error={scoreError} updated={scoreCache.updatedAt}/> : renderDashboard())}
       {["bracket","guide","draft"].includes(activeTab) && <Race groupInvite={groupInvite} clearGroupInvite={clearGroupInvite} tab={activeTab} session={session} signIn={() => setActiveTab("account")} teams={teams} schedule={schedule2026} initial={selectedTeamId} initialName={session?.user?.user_metadata?.display_name || ""} post={postseason} />}
-      {activeTab === "simulator" && <><Simulator post={postseason} />{renderScoreControls()}</>}
+      {activeTab === "simulator" && <><SixTeamSimulator post={postseason} />{renderScoreControls()}</>}
 
-      {activeTab === "picks" && (
+      {activeTab === "picks" && phone && <MobilePicks {...mobileData} post={postseason}
+       choose={(...args) => { tapFeedback(); return handlePick(...args); }} editable={picksEditable} simulate={simulateRemaining} clearWeek={clearSelectedWeekPicks}
+       clearSeason={clearPicks} scoreControls={renderScoreControls()}/>}
+      {activeTab === "picks" && !phone && (
         <>
           {renderPickSummary()}
           {renderWeekCompletionTracker()}
